@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Job Profiles — ResumeRadar</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0B1220;
+      --bg-sidebar: #080E1A;
+      --surface: rgba(17, 27, 46, 0.78);
+      --border: rgba(148, 163, 184, 0.14);
+      --border-strong: rgba(56, 213, 255, 0.3);
+      --text: #F1F5F9;
+      --text-muted: #94A3B8;
+      --lime: #B6FF3B;
+      --lime-hover: #C8FF66;
+      --cyan: #38D5FF;
+      --coral: #FF5C77;
+      --sidebar-w: 252px;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Inter', system-ui, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; display: flex; }
+    h1, h2, h3, .brand { font-family: 'Space Grotesk', sans-serif; letter-spacing: -0.02em; }
+    .mono { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
+    a { color: inherit; text-decoration: none; }
+
+    .sidebar { width: var(--sidebar-w); background: var(--bg-sidebar); border-right: 1px solid var(--border); display: flex; flex-direction: column; position: fixed; top: 0; bottom: 0; left: 0; z-index: 50; transition: transform 220ms ease; }
+    .sidebar-head { padding: 20px 22px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+    .brand { font-size: 1.2rem; font-weight: 700; }
+    .brand span { color: var(--lime); }
+    .close-sidebar { display: none; background: none; border: 1px solid var(--border); color: var(--text-muted); border-radius: 8px; padding: 4px 10px; cursor: pointer; }
+    .nav-list { padding: 16px 12px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
+    .nav-item { padding: 11px 14px; border-radius: 10px; font-size: 0.9rem; font-weight: 500; color: var(--text-muted); }
+    .nav-item:hover { background: rgba(255,255,255,0.04); color: var(--text); }
+    .nav-item.active { background: rgba(182,255,59,0.11); color: var(--lime); }
+    .sidebar-footer { padding: 16px 18px; border-top: 1px solid var(--border); }
+    .user-name { font-size: 0.88rem; font-weight: 600; }
+    .user-email { font-size: 0.76rem; color: var(--text-muted); margin-bottom: 12px; overflow: hidden; text-overflow: ellipsis; }
+    .btn-logout { width: 100%; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border); background: transparent; color: var(--text-muted); font-family: inherit; font-size: 0.84rem; cursor: pointer; }
+
+    .main { margin-left: var(--sidebar-w); flex: 1; min-width: 0; display: flex; flex-direction: column; }
+    .topbar { position: sticky; top: 0; z-index: 30; background: rgba(11,18,32,0.86); backdrop-filter: blur(14px); border-bottom: 1px solid var(--border); padding: 14px 28px; display: flex; align-items: center; justify-content: space-between; }
+    .topbar-left { display: flex; align-items: center; gap: 14px; }
+    .menu-btn { display: none; background: rgba(255,255,255,0.04); border: 1px solid var(--border); color: var(--text); border-radius: 8px; padding: 8px 11px; cursor: pointer; }
+    .page-title { font-size: 1.2rem; font-weight: 700; }
+
+    .content { padding: 28px; max-width: 1180px; width: 100%; margin: 0 auto; display: grid; grid-template-columns: 380px 1fr; gap: 24px; align-items: start; }
+    .panel { background: var(--surface); backdrop-filter: blur(12px); border: 1px solid var(--border); border-radius: 14px; padding: 24px; }
+    .panel h2 { font-size: 1.08rem; margin-bottom: 6px; }
+    .panel-sub { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 20px; }
+
+    .field { margin-bottom: 16px; }
+    label { display: block; font-size: 0.84rem; font-weight: 500; margin-bottom: 6px; }
+    input, textarea {
+      width: 100%; padding: 10px 13px; border-radius: 10px; border: 1px solid var(--border);
+      background: rgba(7,12,22,0.75); color: var(--text); font-family: inherit; font-size: 0.9rem;
+    }
+    textarea { min-height: 92px; resize: vertical; }
+    input:focus, textarea:focus { outline: none; border-color: var(--cyan); }
+    .hint { font-size: 0.77rem; color: var(--text-muted); margin-top: 5px; }
+
+    .btn-primary { width: 100%; padding: 11px 18px; border-radius: 10px; border: none; background: var(--lime); color: #071019; font-family: inherit; font-size: 0.92rem; font-weight: 600; cursor: pointer; }
+    .btn-primary:hover:not(:disabled) { background: var(--lime-hover); }
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .jobs-list { display: flex; flex-direction: column; gap: 14px; }
+    .job-card { background: rgba(7,12,22,0.58); border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; }
+    .job-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 10px; }
+    .job-title { font-family: 'Space Grotesk', sans-serif; font-size: 1.05rem; font-weight: 600; }
+    .job-meta { font-size: 0.82rem; color: var(--text-muted); margin-top: 3px; }
+    .btn-del { background: none; border: 1px solid var(--border); color: var(--text-muted); border-radius: 8px; padding: 5px 10px; font-size: 0.8rem; cursor: pointer; font-family: inherit; }
+    .btn-del:hover { border-color: var(--coral); color: #FFB3BF; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .chip { padding: 4px 10px; border-radius: 7px; font-size: 0.78rem; background: rgba(56,213,255,0.09); border: 1px solid rgba(56,213,255,0.25); color: #BAE6FD; }
+
+    .empty-state { text-align: center; padding: 40px 20px; color: var(--text-muted); }
+
+    .chat-fab { position: fixed; bottom: 24px; right: 24px; z-index: 60; padding: 12px 18px; border-radius: 12px; border: 1px solid rgba(182,255,59,0.4); background: #111F36; color: var(--lime); font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 0.9rem; cursor: pointer; }
+    .chat-drawer { position: fixed; bottom: 80px; right: 24px; width: 370px; max-width: calc(100vw - 32px); height: 480px; background: #0F1A2E; border: 1px solid var(--border-strong); border-radius: 16px; display: none; flex-direction: column; z-index: 65; overflow: hidden; }
+    .chat-drawer.open { display: flex; }
+    .chat-head { padding: 14px 16px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+    .chat-messages { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+    .msg { max-width: 88%; padding: 10px 13px; border-radius: 12px; font-size: 0.85rem; line-height: 1.5; white-space: pre-wrap; }
+    .msg.bot { align-self: flex-start; background: rgba(255,255,255,0.05); border: 1px solid var(--border); }
+    .msg.user { align-self: flex-end; background: rgba(182,255,59,0.14); border: 1px solid rgba(182,255,59,0.3); }
+    .chat-form { padding: 10px 12px; border-top: 1px solid var(--border); display: flex; gap: 8px; }
+    .chat-form input { flex: 1; padding: 9px 12px; border-radius: 9px; border: 1px solid var(--border); background: rgba(7,12,22,0.8); color: var(--text); font-family: inherit; }
+
+    .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(12px); padding: 12px 18px; border-radius: 12px; background: #132038; border: 1px solid var(--border); opacity: 0; pointer-events: none; transition: opacity 200ms ease, transform 200ms ease; z-index: 80; font-size: 0.88rem; }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .toast.success { border-color: rgba(182,255,59,0.45); }
+    .toast.error { border-color: rgba(255,92,119,0.45); }
+    .backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 45; }
+    .backdrop.open { display: block; }
+
+    @media (max-width: 980px) { .content { grid-template-columns: 1fr; } }
+    @media (max-width: 860px) {
+      .sidebar { transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); }
+      .close-sidebar, .menu-btn { display: inline-flex; }
+      .main { margin-left: 0; }
+      .content { padding: 18px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="backdrop" class="backdrop"></div>
+  <aside id="sidebar" class="sidebar">
+    <div class="sidebar-head">
+      <a href="/dashboard" class="brand">Resume<span>Radar</span></a>
+      <button id="closeSidebar" class="close-sidebar" type="button">Close</button>
+    </div>
+    <nav class="nav-list">
+      <a href="/dashboard" class="nav-item">Dashboard</a>
+      <a href="/upload" class="nav-item">Upload Resumes</a>
+      <a href="/candidates" class="nav-item">Candidates</a>
+      <a href="/jobs" class="nav-item active">Job Profiles</a>
+      <a href="/history" class="nav-item">Upload History</a>
+    </nav>
+    <div class="sidebar-footer">
+      <div id="userName" class="user-name">Recruiter</div>
+      <div id="userEmail" class="user-email"></div>
+      <button id="logoutBtn" class="btn-logout" type="button">Sign Out</button>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button id="menuBtn" class="menu-btn" type="button">Menu</button>
+        <h1 class="page-title">Job Profiles</h1>
+      </div>
+      <a href="/upload" style="color:var(--lime);font-weight:600;font-size:0.88rem;">Go to Resume Upload &rarr;</a>
+    </header>
+
+    <main class="content">
+      <section class="panel">
+        <h2>Create Job Profile</h2>
+        <p class="panel-sub">Define required skills and minimum experience to score incoming resumes.</p>
+
+        <form id="jobForm">
+          <div class="field">
+            <label for="title">Job Title</label>
+            <input id="title" type="text" required placeholder="e.g., Senior Backend Engineer" />
+          </div>
+          <div class="field">
+            <label for="skills">Required Skills (comma-separated)</label>
+            <textarea id="skills" required placeholder="Python, Flask, AWS, DynamoDB, Docker, SQL, REST API"></textarea>
+            <div class="hint">Matched case-insensitively against parsed resumes (70% of match score).</div>
+          </div>
+          <div class="field">
+            <label for="minExp">Minimum Experience (Years)</label>
+            <input id="minExp" type="number" min="0" max="40" step="0.5" value="2" required />
+          </div>
+          <button id="createBtn" class="btn-primary" type="submit">Save Job Profile</button>
+        </form>
+      </section>
+
+      <section class="panel">
+        <h2>Active Job Profiles</h2>
+        <p class="panel-sub">Stored in the ResumeRadar_JobProfiles DynamoDB table.</p>
+        <div id="jobsList" class="jobs-list">
+          <div class="empty-state">Loading job profiles...</div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <button id="chatFab" class="chat-fab" type="button">Ask Assistant</button>
+  <section id="chatDrawer" class="chat-drawer">
+    <div class="chat-head">
+      <strong style="font-family:'Space Grotesk',sans-serif;">ResumeRadar Assistant</strong>
+      <button id="chatClose" style="background:none;border:none;color:var(--text-muted);font-size:1.2rem;cursor:pointer;" type="button">&times;</button>
+    </div>
+    <div id="chatMessages" class="chat-messages">
+      <div class="msg bot">Ask me "List jobs" or "Top candidates for Senior Cloud Engineer".</div>
+    </div>
+    <form id="chatForm" class="chat-form">
+      <input id="chatInput" type="text" placeholder="Ask a question..." autocomplete="off" />
+      <button class="btn-primary" type="submit" style="width:auto;padding:8px 14px;">Send</button>
+    </form>
+  </section>
+
+  <div id="toast" class="toast" role="status"></div>
+
+  <script>
+    (function () {
+      const token = localStorage.getItem('rr_token');
+      if (!token) { window.location.href = '/login'; return; }
+
+      const user = JSON.parse(localStorage.getItem('rr_user') || '{}');
+      document.getElementById('userName').textContent = user.name || 'Recruiter';
+      document.getElementById('userEmail').textContent = user.email || '';
+
+      function escapeHtml(s) {
+        return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      }
+      function showToast(msg, type) {
+        const t = document.getElementById('toast');
+        t.textContent = msg;
+        t.className = 'toast show ' + (type || 'success');
+        setTimeout(() => { t.className = 'toast'; }, 3200);
+      }
+      async function apiFetch(url, options) {
+        const opts = Object.assign({ headers: {} }, options || {});
+        opts.headers['Authorization'] = 'Bearer ' + token;
+        const res = await fetch(url, opts);
+        if (res.status === 401) { localStorage.removeItem('rr_token'); window.location.href = '/login?expired=1'; throw new Error('Expired'); }
+        return res;
+      }
+
+      const sidebar = document.getElementById('sidebar');
+      const backdrop = document.getElementById('backdrop');
+      document.getElementById('menuBtn').addEventListener('click', () => { sidebar.classList.add('open'); backdrop.classList.add('open'); });
+      document.getElementById('closeSidebar').addEventListener('click', () => { sidebar.classList.remove('open'); backdrop.classList.remove('open'); });
+      backdrop.addEventListener('click', () => { sidebar.classList.remove('open'); backdrop.classList.remove('open'); });
+      document.getElementById('logoutBtn').addEventListener('click', () => { localStorage.clear(); window.location.href = '/login'; });
+
+      async function loadJobs() {
+        const listEl = document.getElementById('jobsList');
+        const res = await apiFetch('/api/jobs');
+        const data = await res.json();
+        const jobs = data.jobs || [];
+
+        if (jobs.length === 0) {
+          listEl.innerHTML = '<div class="empty-state"><h3 style="color:var(--text);margin-bottom:6px;">No job profiles yet</h3><p>Create your first job profile on the left to start scoring resumes.</p></div>';
+          return;
+        }
+
+        listEl.innerHTML = jobs.map((j) => `
+          <article class="job-card">
+            <div class="job-head">
+              <div>
+                <div class="job-title">${escapeHtml(j.title)}</div>
+                <div class="job-meta">Min experience: <span class="mono">${escapeHtml(j.min_experience)} yrs</span> · Created <span class="mono">${escapeHtml((j.created_at || '').slice(0, 10))}</span></div>
+              </div>
+              <button class="btn-del" type="button" data-id="${escapeHtml(j.job_id)}">Delete</button>
+            </div>
+            <div class="chips">
+              ${(j.required_skills || []).map((s) => `<span class="chip">${escapeHtml(s)}</span>`).join('')}
+            </div>
+          </article>
+        `).join('');
+
+        listEl.querySelectorAll('.btn-del').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            const id = btn.getAttribute('data-id');
+            const r = await apiFetch('/api/jobs/' + encodeURIComponent(id), { method: 'DELETE' });
+            if (r.ok) { showToast('Job profile deleted.'); loadJobs(); }
+          });
+        });
+      }
+
+      document.getElementById('jobForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const btn = document.getElementById('createBtn');
+        btn.disabled = true;
+        btn.textContent = 'Saving...';
+        try {
+          const res = await apiFetch('/api/jobs', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              title: document.getElementById('title').value.trim(),
+              required_skills: document.getElementById('skills').value.trim(),
+              min_experience: parseFloat(document.getElementById('minExp').value || '0')
+            })
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error || 'Could not save job profile');
+          document.getElementById('jobForm').reset();
+          document.getElementById('minExp').value = '2';
+          showToast('Job profile created!', 'success');
+          loadJobs();
+        } catch (err) {
+          showToast(err.message, 'error');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Save Job Profile';
+        }
+      });
+
+      const chatDrawer = document.getElementById('chatDrawer');
+      const chatMessages = document.getElementById('chatMessages');
+      const chatInput = document.getElementById('chatInput');
+      function appendMsg(text, role) {
+        const d = document.createElement('div'); d.className = 'msg ' + role; d.textContent = text;
+        chatMessages.appendChild(d); chatMessages.scrollTop = chatMessages.scrollHeight;
+      }
+      document.getElementById('chatFab').addEventListener('click', () => chatDrawer.classList.toggle('open'));
+      document.getElementById('chatClose').addEventListener('click', () => chatDrawer.classList.remove('open'));
+      document.getElementById('chatForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const q = chatInput.value.trim(); if (!q) return;
+        appendMsg(q, 'user'); chatInput.value = '';
+        const res = await apiFetch('/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ question: q }) });
+        const data = await res.json();
+        appendMsg(data.answer || data.error || 'No response.', 'bot');
+      });
+
+      loadJobs();
+    })();
+  </script>
+</body>
+</html>

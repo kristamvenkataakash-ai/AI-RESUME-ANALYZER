@@ -1,0 +1,1069 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard — ResumeRadar</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0B1220;
+      --bg-sidebar: #080E1A;
+      --surface: rgba(17, 27, 46, 0.78);
+      --surface-solid: #111B2E;
+      --border: rgba(148, 163, 184, 0.14);
+      --border-strong: rgba(56, 213, 255, 0.3);
+      --text: #F1F5F9;
+      --text-muted: #94A3B8;
+      --lime: #B6FF3B;
+      --lime-hover: #C8FF66;
+      --cyan: #38D5FF;
+      --amber: #F59E0B;
+      --coral: #FF5C77;
+      --sidebar-w: 252px;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      background-image:
+        radial-gradient(ellipse 65% 40% at 85% 0%, rgba(56, 213, 255, 0.06), transparent 60%),
+        radial-gradient(ellipse 50% 40% at 15% 100%, rgba(182, 255, 59, 0.04), transparent 60%);
+    }
+    h1, h2, h3, .brand { font-family: 'Space Grotesk', sans-serif; letter-spacing: -0.02em; }
+    .mono { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
+    a { color: inherit; text-decoration: none; }
+
+    /* Sidebar */
+    .sidebar {
+      width: var(--sidebar-w);
+      background: var(--bg-sidebar);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      z-index: 50;
+      transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .sidebar-head {
+      padding: 20px 22px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .brand { font-size: 1.2rem; font-weight: 700; white-space: nowrap; }
+    .brand span { color: var(--lime); }
+    .close-sidebar {
+      display: none;
+      background: none;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      border-radius: 8px;
+      padding: 4px 10px;
+      cursor: pointer;
+    }
+
+    .nav-list {
+      padding: 16px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1;
+    }
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 14px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      transition: background-color 160ms ease, color 160ms ease;
+    }
+    .nav-item:hover { background: rgba(255, 255, 255, 0.04); color: var(--text); }
+    .nav-item.active {
+      background: rgba(182, 255, 59, 0.11);
+      color: var(--lime);
+    }
+
+    .sidebar-footer {
+      padding: 16px 18px;
+      border-top: 1px solid var(--border);
+    }
+    .user-name { font-size: 0.88rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .user-email { font-size: 0.76rem; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 12px; }
+    .btn-logout {
+      width: 100%;
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.84rem;
+      cursor: pointer;
+      transition: border-color 160ms ease, color 160ms ease;
+    }
+    .btn-logout:hover { border-color: var(--coral); color: #FFB3BF; }
+
+    /* Main Layout */
+    .main {
+      margin-left: var(--sidebar-w);
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(11, 18, 32, 0.86);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 14px; min-width: 0; }
+    .menu-btn {
+      display: none;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 8px 11px;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+    .page-title { font-size: 1.2rem; font-weight: 700; white-space: nowrap; }
+    .topbar-actions { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+
+    .btn-primary, .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 9px 16px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: transform 160ms ease, background-color 160ms ease, border-color 160ms ease;
+    }
+    .btn-primary {
+      background: var(--lime);
+      color: #071019;
+      border: none;
+    }
+    .btn-primary:hover { background: var(--lime-hover); transform: translateY(-1px); }
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-secondary:hover { border-color: var(--cyan); background: rgba(56, 213, 255, 0.08); }
+    .btn-secondary:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .content {
+      padding: 28px;
+      max-width: 1360px;
+      width: 100%;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    /* KPI Stat Cards */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+    }
+    .stat-card {
+      background: var(--surface);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px;
+      transition: border-color 180ms ease;
+    }
+    .stat-card:hover { border-color: var(--border-strong); }
+    .stat-label { font-size: 0.83rem; color: var(--text-muted); margin-bottom: 10px; }
+    .stat-value {
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+      font-size: 2rem;
+      font-weight: 600;
+      line-height: 1.1;
+    }
+    .stat-value.lime { color: var(--lime); }
+    .stat-value.cyan { color: var(--cyan); }
+    .stat-sub { font-size: 0.78rem; color: var(--text-muted); margin-top: 8px; }
+
+    /* Charts Grid */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 1.15fr 0.9fr;
+      gap: 18px;
+    }
+    .panel {
+      background: var(--surface);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px;
+    }
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+    .panel-title { font-size: 1rem; font-weight: 600; }
+    .panel-sub { font-size: 0.8rem; color: var(--text-muted); }
+
+    .chart-box {
+      width: 100%;
+      min-height: 220px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    canvas { width: 100%; height: 220px; display: block; }
+
+    .donut-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      width: 100%;
+    }
+    .donut-legend {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 0.84rem;
+    }
+    .legend-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .legend-left { display: flex; align-items: center; gap: 8px; color: var(--text-muted); }
+    .swatch { width: 10px; height: 10px; border-radius: 3px; }
+
+    /* Filters & Table */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .input-ctrl, .select-ctrl {
+      padding: 9px 13px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(7, 12, 22, 0.72);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.88rem;
+    }
+    .input-ctrl { flex: 1; min-width: 200px; }
+    .input-ctrl:focus, .select-ctrl:focus { outline: none; border-color: var(--cyan); }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th {
+      text-align: left;
+      padding: 11px 14px;
+      font-weight: 500;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    td {
+      padding: 13px 14px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.08);
+      vertical-align: middle;
+    }
+    tbody tr { transition: background-color 140ms ease; }
+    tbody tr:hover { background: rgba(56, 213, 255, 0.05); }
+
+    .cand-link { font-weight: 600; color: var(--text); }
+    .cand-link:hover { color: var(--lime); }
+    .cand-sub { font-size: 0.78rem; color: var(--text-muted); margin-top: 2px; }
+
+    .score-cell { display: flex; align-items: center; gap: 10px; }
+    .score-bar { width: 64px; height: 6px; border-radius: 99px; background: rgba(148, 163, 184, 0.16); overflow: hidden; }
+    .score-fill { height: 100%; border-radius: 99px; }
+
+    .verdict-strong { color: var(--lime); font-weight: 600; }
+    .verdict-potential { color: var(--cyan); font-weight: 600; }
+    .verdict-weak { color: var(--coral); font-weight: 600; }
+
+    .empty-state {
+      text-align: center;
+      padding: 44px 20px;
+      color: var(--text-muted);
+    }
+    .empty-state h3 { color: var(--text); margin-bottom: 8px; font-size: 1.1rem; }
+    .empty-state p { max-width: 44ch; margin: 0 auto 20px; font-size: 0.9rem; }
+
+    .loading-row { text-align: center; padding: 36px; color: var(--text-muted); }
+
+    /* Floating Chatbot Widget */
+    .chat-fab {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 60;
+      padding: 12px 18px;
+      border-radius: 12px;
+      border: 1px solid rgba(182, 255, 59, 0.4);
+      background: #111F36;
+      color: var(--lime);
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      transition: transform 160ms ease, background-color 160ms ease;
+    }
+    .chat-fab:hover { transform: translateY(-2px); background: #162845; }
+
+    .chat-drawer {
+      position: fixed;
+      bottom: 80px;
+      right: 24px;
+      width: 370px;
+      max-width: calc(100vw - 32px);
+      height: 490px;
+      max-height: calc(100vh - 110px);
+      background: #0F1A2E;
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      display: none;
+      flex-direction: column;
+      z-index: 65;
+      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.55);
+      overflow: hidden;
+    }
+    .chat-drawer.open { display: flex; }
+    .chat-head {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(182, 255, 59, 0.05);
+    }
+    .chat-head-title { font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 0.95rem; }
+    .chat-close {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 1.1rem;
+      padding: 4px 8px;
+    }
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .msg {
+      max-width: 88%;
+      padding: 10px 13px;
+      border-radius: 12px;
+      font-size: 0.85rem;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .msg.bot {
+      align-self: flex-start;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .msg.user {
+      align-self: flex-end;
+      background: rgba(182, 255, 59, 0.14);
+      border: 1px solid rgba(182, 255, 59, 0.3);
+      color: var(--text);
+    }
+    .chat-quick {
+      padding: 8px 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .quick-btn {
+      padding: 5px 9px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: rgba(56, 213, 255, 0.07);
+      color: var(--cyan);
+      font-family: inherit;
+      font-size: 0.74rem;
+      cursor: pointer;
+    }
+    .quick-btn:hover { border-color: var(--cyan); }
+    .chat-form {
+      padding: 10px 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 8px;
+    }
+    .chat-form input {
+      flex: 1;
+      padding: 9px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: rgba(7, 12, 22, 0.8);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.86rem;
+    }
+    .chat-form input:focus { outline: none; border-color: var(--cyan); }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(12px);
+      padding: 12px 18px;
+      border-radius: 12px;
+      background: #132038;
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 0.88rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 200ms ease, transform 200ms ease;
+      z-index: 80;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .toast.success { border-color: rgba(182, 255, 59, 0.45); }
+    .toast.error { border-color: rgba(255, 92, 119, 0.45); }
+
+    .backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      z-index: 45;
+    }
+    .backdrop.open { display: block; }
+
+    @media (max-width: 1120px) {
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      .charts-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 860px) {
+      .sidebar { transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); }
+      .close-sidebar, .menu-btn { display: inline-flex; }
+      .main { margin-left: 0; }
+      .content { padding: 18px; }
+      .topbar { padding: 12px 16px; }
+    }
+    @media (max-width: 540px) {
+      .stats-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div id="backdrop" class="backdrop"></div>
+
+  <aside id="sidebar" class="sidebar" aria-label="Workspace navigation">
+    <div class="sidebar-head">
+      <a href="/dashboard" class="brand">Resume<span>Radar</span></a>
+      <button id="closeSidebar" class="close-sidebar" type="button" aria-label="Close navigation">Close</button>
+    </div>
+    <nav class="nav-list">
+      <a href="/dashboard" class="nav-item active">Dashboard</a>
+      <a href="/upload" class="nav-item">Upload Resumes</a>
+      <a href="/candidates" class="nav-item">Candidates</a>
+      <a href="/jobs" class="nav-item">Job Profiles</a>
+      <a href="/history" class="nav-item">Upload History</a>
+    </nav>
+    <div class="sidebar-footer">
+      <div id="userName" class="user-name">Recruiter</div>
+      <div id="userEmail" class="user-email"></div>
+      <button id="logoutBtn" class="btn-logout" type="button">Sign Out</button>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button id="menuBtn" class="menu-btn" type="button" aria-label="Open menu">Menu</button>
+        <h1 class="page-title">Recruiting Dashboard</h1>
+      </div>
+      <div class="topbar-actions">
+        <button id="seedBtn" class="btn-secondary" type="button">Load Demo Data</button>
+        <a href="/upload" class="btn-primary">Upload Resumes</a>
+      </div>
+    </header>
+
+    <main class="content">
+      <!-- KPI Stat Cards -->
+      <section class="stats-grid" aria-label="Key metrics">
+        <div class="stat-card">
+          <div class="stat-label">Total Resumes</div>
+          <div id="statTotal" class="stat-value">0</div>
+          <div id="statJobs" class="stat-sub">Across 0 job profiles</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Strong Fits</div>
+          <div id="statStrong" class="stat-value lime">0</div>
+          <div class="stat-sub">Score 75 or higher</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Average Match Score</div>
+          <div id="statAvg" class="stat-value cyan">0.0%</div>
+          <div class="stat-sub">Weighted skills &amp; experience</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Uploads This Week</div>
+          <div id="statWeek" class="stat-value">0</div>
+          <div class="stat-sub">Last 7 days activity</div>
+        </div>
+      </section>
+
+      <!-- Charts Row (Plain JavaScript Canvas & SVG) -->
+      <section class="charts-grid" aria-label="Screening analytics">
+        <div class="panel">
+          <div class="panel-header">
+            <h2 class="panel-title">Score Distribution</h2>
+            <span class="panel-sub">Candidates per score band</span>
+          </div>
+          <div class="chart-box">
+            <canvas id="scoreChart" width="440" height="220"></canvas>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <h2 class="panel-title">Top 10 Skills</h2>
+            <span class="panel-sub">Most frequent across resumes</span>
+          </div>
+          <div class="chart-box">
+            <canvas id="skillsChart" width="440" height="220"></canvas>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <h2 class="panel-title">Verdict Breakdown</h2>
+            <span class="panel-sub">Fit categories</span>
+          </div>
+          <div id="verdictChartWrap" class="donut-wrap"></div>
+        </div>
+      </section>
+
+      <!-- Recent Candidates Table -->
+      <section class="panel" aria-label="Recent candidates">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">Recent Candidates</h2>
+            <span class="panel-sub">Click any candidate to open the full signal report</span>
+          </div>
+          <a href="/candidates" class="btn-secondary">View All</a>
+        </div>
+
+        <div class="toolbar">
+          <input id="searchInput" class="input-ctrl" type="search" placeholder="Search by candidate name, email, skill, or job..." />
+          <select id="jobFilter" class="select-ctrl" aria-label="Filter by job profile">
+            <option value="">All Job Profiles</option>
+          </select>
+          <select id="verdictFilter" class="select-ctrl" aria-label="Filter by verdict">
+            <option value="">All Verdicts</option>
+            <option value="Strong Fit">Strong Fit</option>
+            <option value="Potential Fit">Potential Fit</option>
+            <option value="Weak Fit">Weak Fit</option>
+          </select>
+          <select id="sortSelect" class="select-ctrl" aria-label="Sort candidates">
+            <option value="score_desc">Score: High to Low</option>
+            <option value="score_asc">Score: Low to High</option>
+            <option value="date_desc">Newest Uploaded</option>
+            <option value="name_asc">Name: A to Z</option>
+          </select>
+        </div>
+
+        <div id="tableContainer" class="table-wrap">
+          <div class="loading-row">Loading dashboard data...</div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Floating Chatbot Widget -->
+  <button id="chatFab" class="chat-fab" type="button" aria-label="Open Recruiting Assistant">Ask Assistant</button>
+  <section id="chatDrawer" class="chat-drawer" aria-label="Recruiting Assistant Chat">
+    <div class="chat-head">
+      <div class="chat-head-title">ResumeRadar Assistant</div>
+      <button id="chatClose" class="chat-close" type="button" aria-label="Close chat">&times;</button>
+    </div>
+    <div id="chatMessages" class="chat-messages">
+      <div class="msg bot">Hi! Ask me about your screened candidates, skills, scores, or weekly volume.</div>
+    </div>
+    <div class="chat-quick">
+      <button class="quick-btn" type="button" data-q="Show strong fits">Show strong fits</button>
+      <button class="quick-btn" type="button" data-q="Who knows Python">Who knows Python</button>
+      <button class="quick-btn" type="button" data-q="Average score">Average score</button>
+      <button class="quick-btn" type="button" data-q="How many resumes this week">Resumes this week</button>
+    </div>
+    <form id="chatForm" class="chat-form">
+      <input id="chatInput" type="text" placeholder="Ask about candidates or skills..." autocomplete="off" />
+      <button class="btn-primary" type="submit" style="padding: 8px 14px;">Send</button>
+    </form>
+  </section>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      const token = localStorage.getItem('rr_token');
+      if (!token) {
+        window.location.href = '/login';
+        return;
+      }
+
+      const user = JSON.parse(localStorage.getItem('rr_user') || '{}');
+      document.getElementById('userName').textContent = user.name || 'Recruiter';
+      document.getElementById('userEmail').textContent = user.email || '';
+
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function showToast(msg, type) {
+        const toast = document.getElementById('toast');
+        toast.textContent = msg;
+        toast.className = 'toast show ' + (type || 'success');
+        setTimeout(() => { toast.className = 'toast'; }, 3400);
+      }
+
+      async function apiFetch(url, options) {
+        const opts = Object.assign({ headers: {} }, options || {});
+        opts.headers['Authorization'] = 'Bearer ' + token;
+        const res = await fetch(url, opts);
+        if (res.status === 401) {
+          localStorage.removeItem('rr_token');
+          localStorage.removeItem('rr_user');
+          window.location.href = '/login?expired=1';
+          throw new Error('Session expired');
+        }
+        return res;
+      }
+
+      // Sidebar toggle
+      const sidebar = document.getElementById('sidebar');
+      const backdrop = document.getElementById('backdrop');
+      function toggleSidebar(open) {
+        sidebar.classList.toggle('open', open);
+        backdrop.classList.toggle('open', open);
+      }
+      document.getElementById('menuBtn').addEventListener('click', () => toggleSidebar(true));
+      document.getElementById('closeSidebar').addEventListener('click', () => toggleSidebar(false));
+      backdrop.addEventListener('click', () => toggleSidebar(false));
+
+      document.getElementById('logoutBtn').addEventListener('click', () => {
+        localStorage.removeItem('rr_token');
+        localStorage.removeItem('rr_user');
+        window.location.href = '/login';
+      });
+
+      let allCandidates = [];
+      let allJobs = [];
+
+      // Plain JS Canvas: Score Distribution Bar Chart
+      function drawScoreChart(buckets) {
+        const canvas = document.getElementById('scoreChart');
+        const ctx = canvas.getContext('2d');
+        const dpr = window.devicePixelRatio || 1;
+        const w = canvas.clientWidth || 420;
+        const h = 220;
+        canvas.width = w * dpr;
+        canvas.height = h * dpr;
+        ctx.scale(dpr, dpr);
+        ctx.clearRect(0, 0, w, h);
+
+        const labels = ['0-39', '40-59', '60-74', '75-89', '90-100'];
+        const values = labels.map((k) => Number(buckets[k] || 0));
+        const maxVal = Math.max(...values, 1);
+        const colors = ['#FF5C77', '#F59E0B', '#38D5FF', '#8EE648', '#B6FF3B'];
+
+        const pad = { top: 24, right: 16, bottom: 34, left: 32 };
+        const plotW = w - pad.left - pad.right;
+        const plotH = h - pad.top - pad.bottom;
+
+        // Grid lines
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.12)';
+        ctx.lineWidth = 1;
+        for (let i = 0; i <= 3; i++) {
+          const y = pad.top + (plotH / 3) * i;
+          ctx.beginPath();
+          ctx.moveTo(pad.left, y);
+          ctx.lineTo(w - pad.right, y);
+          ctx.stroke();
+        }
+
+        const barGap = 16;
+        const barW = Math.max(18, (plotW - barGap * (labels.length + 1)) / labels.length);
+
+        labels.forEach((lbl, idx) => {
+          const val = values[idx];
+          const barH = (val / maxVal) * (plotH - 6);
+          const x = pad.left + barGap + idx * (barW + barGap);
+          const y = pad.top + plotH - barH;
+
+          ctx.fillStyle = colors[idx];
+          ctx.beginPath();
+          ctx.roundRect(x, y, barW, Math.max(barH, 2), [6, 6, 0, 0]);
+          ctx.fill();
+
+          ctx.fillStyle = '#F1F5F9';
+          ctx.font = '600 11px "JetBrains Mono", monospace';
+          ctx.textAlign = 'center';
+          ctx.fillText(String(val), x + barW / 2, y - 6);
+
+          ctx.fillStyle = '#94A3B8';
+          ctx.font = '500 11px Inter, sans-serif';
+          ctx.fillText(lbl, x + barW / 2, h - 12);
+        });
+      }
+
+      // Plain JS Canvas: Top 10 Skills Horizontal Bar Chart
+      function drawSkillsChart(topSkills) {
+        const canvas = document.getElementById('skillsChart');
+        const ctx = canvas.getContext('2d');
+        const dpr = window.devicePixelRatio || 1;
+        const w = canvas.clientWidth || 420;
+        const h = 220;
+        canvas.width = w * dpr;
+        canvas.height = h * dpr;
+        ctx.scale(dpr, dpr);
+        ctx.clearRect(0, 0, w, h);
+
+        if (!topSkills || topSkills.length === 0) {
+          ctx.fillStyle = '#94A3B8';
+          ctx.font = '13px Inter, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('Upload resumes to see top extracted skills', w / 2, h / 2);
+          return;
+        }
+
+        const list = topSkills.slice(0, 8);
+        const maxCnt = Math.max(...list.map((s) => s.count), 1);
+        const labelW = 104;
+        const rightPad = 36;
+        const rowH = Math.min(25, (h - 16) / list.length);
+
+        list.forEach((item, i) => {
+          const y = 10 + i * rowH;
+          const availW = w - labelW - rightPad;
+          const barW = Math.max(8, (item.count / maxCnt) * availW);
+
+          ctx.fillStyle = '#CBD5E1';
+          ctx.font = '500 11px Inter, sans-serif';
+          ctx.textAlign = 'right';
+          const shortName = item.skill.length > 14 ? item.skill.slice(0, 13) + '…' : item.skill;
+          ctx.fillText(shortName, labelW - 10, y + 12);
+
+          ctx.fillStyle = 'rgba(148, 163, 184, 0.1)';
+          ctx.beginPath();
+          ctx.roundRect(labelW, y + 2, availW, 13, 4);
+          ctx.fill();
+
+          const grad = ctx.createLinearGradient(labelW, 0, labelW + barW, 0);
+          grad.addColorStop(0, '#38D5FF');
+          grad.addColorStop(1, '#B6FF3B');
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.roundRect(labelW, y + 2, barW, 13, 4);
+          ctx.fill();
+
+          ctx.fillStyle = '#F1F5F9';
+          ctx.font = '600 11px "JetBrains Mono", monospace';
+          ctx.textAlign = 'left';
+          ctx.fillText(String(item.count), labelW + barW + 8, y + 12);
+        });
+      }
+
+      // Plain JS SVG: Verdict Breakdown Donut Chart
+      function drawVerdictDonut(breakdown) {
+        const wrap = document.getElementById('verdictChartWrap');
+        const strong = Number(breakdown['Strong Fit'] || 0);
+        const potential = Number(breakdown['Potential Fit'] || 0);
+        const weak = Number(breakdown['Weak Fit'] || 0);
+        const total = strong + potential + weak;
+
+        const r = 52;
+        const c = 2 * Math.PI * r;
+        const segs = [
+          { label: 'Strong Fit', val: strong, color: '#B6FF3B' },
+          { label: 'Potential Fit', val: potential, color: '#38D5FF' },
+          { label: 'Weak Fit', val: weak, color: '#FF5C77' }
+        ];
+
+        let offset = 0;
+        let circles = '';
+        if (total > 0) {
+          segs.forEach((s) => {
+            const len = (s.val / total) * c;
+            if (len > 0) {
+              circles += `<circle cx="70" cy="70" r="${r}" fill="none" stroke="${s.color}" stroke-width="14" stroke-dasharray="${len.toFixed(2)} ${(c - len).toFixed(2)}" stroke-dashoffset="${(-offset).toFixed(2)}" transform="rotate(-90 70 70)" />`;
+              offset += len;
+            }
+          });
+        }
+
+        wrap.innerHTML = `
+          <svg width="140" height="140" viewBox="0 0 140 140" role="img" aria-label="Verdict breakdown chart">
+            <circle cx="70" cy="70" r="${r}" fill="none" stroke="rgba(148,163,184,0.14)" stroke-width="14" />
+            ${circles}
+            <text x="70" y="68" text-anchor="middle" fill="#F1F5F9" font-family="JetBrains Mono, monospace" font-size="22" font-weight="600">${total}</text>
+            <text x="70" y="86" text-anchor="middle" fill="#94A3B8" font-family="Inter, sans-serif" font-size="11">Total</text>
+          </svg>
+          <div class="donut-legend">
+            ${segs.map((s) => `
+              <div class="legend-row">
+                <span class="legend-left"><span class="swatch" style="background:${s.color}"></span>${s.label}</span>
+                <span class="mono">${s.val}</span>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      function renderTable() {
+        const container = document.getElementById('tableContainer');
+        const q = document.getElementById('searchInput').value.trim().toLowerCase();
+        const jobId = document.getElementById('jobFilter').value;
+        const verdict = document.getElementById('verdictFilter').value;
+        const sortBy = document.getElementById('sortSelect').value;
+
+        let list = allCandidates.filter((c) => {
+          if (jobId && c.job_id !== jobId) return false;
+          if (verdict && c.verdict !== verdict) return false;
+          if (q) {
+            const hay = [
+              c.candidate_name,
+              c.candidate_email,
+              c.job_title,
+              ...(c.skills || [])
+            ].join(' ').toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+
+        if (sortBy === 'score_asc') list.sort((a, b) => a.match_score - b.match_score);
+        else if (sortBy === 'date_desc') list.sort((a, b) => (b.uploaded_at || '').localeCompare(a.uploaded_at || ''));
+        else if (sortBy === 'name_asc') list.sort((a, b) => (a.candidate_name || '').localeCompare(b.candidate_name || ''));
+        else list.sort((a, b) => b.match_score - a.match_score);
+
+        if (allCandidates.length === 0) {
+          container.innerHTML = `
+            <div class="empty-state">
+              <h3>No resumes screened yet</h3>
+              <p>Create a Job Profile and upload PDF or DOCX resumes, or click "Load Demo Data" to preview ResumeRadar with sample candidates.</p>
+              <a href="/upload" class="btn-primary">Upload First Resume</a>
+            </div>
+          `;
+          return;
+        }
+
+        if (list.length === 0) {
+          container.innerHTML = '<div class="empty-state"><h3>No matching candidates</h3><p>Try adjusting your search query or filters.</p></div>';
+          return;
+        }
+
+        const rows = list.slice(0, 12).map((c) => {
+          const score = Number(c.match_score || 0);
+          const color = score >= 75 ? '#B6FF3B' : score >= 50 ? '#38D5FF' : '#FF5C77';
+          const vClass = c.verdict === 'Strong Fit' ? 'verdict-strong' : c.verdict === 'Potential Fit' ? 'verdict-potential' : 'verdict-weak';
+          const dateStr = (c.uploaded_at || '').slice(0, 10);
+          const topSkills = (c.matched_skills || c.skills || []).slice(0, 3).map(escapeHtml).join(', ') || '—';
+
+          return `
+            <tr>
+              <td>
+                <a class="cand-link" href="/candidate/${encodeURIComponent(c.resume_id)}">${escapeHtml(c.candidate_name)}</a>
+                <div class="cand-sub">${escapeHtml(c.candidate_email)}</div>
+              </td>
+              <td>${escapeHtml(c.job_title)}</td>
+              <td>
+                <div class="score-cell">
+                  <span class="mono" style="color:${color}; font-weight:600; min-width:44px;">${score.toFixed(1)}%</span>
+                  <div class="score-bar"><div class="score-fill" style="width:${Math.min(score, 100)}%; background:${color};"></div></div>
+                </div>
+              </td>
+              <td class="${vClass}">${escapeHtml(c.verdict)}</td>
+              <td style="color:var(--text-muted);">${topSkills}</td>
+              <td class="mono" style="color:var(--text-muted);">${escapeHtml(dateStr)}</td>
+              <td><a href="/candidate/${encodeURIComponent(c.resume_id)}" style="color:var(--cyan); font-weight:500;">Report</a></td>
+            </tr>
+          `;
+        }).join('');
+
+        container.innerHTML = `
+          <table>
+            <thead>
+              <tr>
+                <th>Candidate</th>
+                <th>Job Profile</th>
+                <th>Match Score</th>
+                <th>Verdict</th>
+                <th>Matched Skills</th>
+                <th>Uploaded</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+        `;
+      }
+
+      async function loadDashboard() {
+        try {
+          const res = await apiFetch('/api/dashboard');
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error || 'Failed to load dashboard');
+
+          const s = data.stats || {};
+          document.getElementById('statTotal').textContent = s.total_resumes ?? 0;
+          document.getElementById('statJobs').textContent = 'Across ' + (s.total_jobs ?? 0) + ' job profile(s)';
+          document.getElementById('statStrong').textContent = s.strong_fits ?? 0;
+          document.getElementById('statAvg').textContent = Number(s.average_score || 0).toFixed(1) + '%';
+          document.getElementById('statWeek').textContent = s.uploads_this_week ?? 0;
+
+          allCandidates = data.candidates || [];
+          allJobs = data.jobs || [];
+
+          const jobSel = document.getElementById('jobFilter');
+          const prevVal = jobSel.value;
+          jobSel.innerHTML = '<option value="">All Job Profiles</option>' +
+            allJobs.map((j) => `<option value="${escapeHtml(j.job_id)}">${escapeHtml(j.title)}</option>`).join('');
+          jobSel.value = prevVal;
+
+          drawScoreChart((data.charts || {}).score_distribution || {});
+          drawSkillsChart((data.charts || {}).top_skills || []);
+          drawVerdictDonut((data.charts || {}).verdict_breakdown || {});
+          renderTable();
+        } catch (err) {
+          if (err.message !== 'Session expired') {
+            showToast(err.message || 'Could not load dashboard.', 'error');
+          }
+        }
+      }
+
+      ['searchInput', 'jobFilter', 'verdictFilter', 'sortSelect'].forEach((id) => {
+        document.getElementById(id).addEventListener('input', renderTable);
+        document.getElementById(id).addEventListener('change', renderTable);
+      });
+
+      window.addEventListener('resize', () => {
+        if (allCandidates.length >= 0) loadDashboard();
+      });
+
+      // Seed Demo Data
+      document.getElementById('seedBtn').addEventListener('click', async function () {
+        const btn = this;
+        btn.disabled = true;
+        btn.textContent = 'Loading Demo...';
+        try {
+          const res = await apiFetch('/api/seed-demo', { method: 'POST' });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error || 'Seed failed');
+          showToast(data.message || 'Demo data loaded!', 'success');
+          await loadDashboard();
+        } catch (err) {
+          showToast(err.message, 'error');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Load Demo Data';
+        }
+      });
+
+      // Chatbot logic
+      const chatDrawer = document.getElementById('chatDrawer');
+      const chatMessages = document.getElementById('chatMessages');
+      const chatInput = document.getElementById('chatInput');
+
+      function appendMsg(text, role) {
+        const div = document.createElement('div');
+        div.className = 'msg ' + role;
+        div.textContent = text;
+        chatMessages.appendChild(div);
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+      }
+
+      async function sendQuestion(q) {
+        const clean = (q || '').trim();
+        if (!clean) return;
+        appendMsg(clean, 'user');
+        chatInput.value = '';
+        try {
+          const res = await apiFetch('/api/chat', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ question: clean })
+          });
+          const data = await res.json();
+          appendMsg(data.answer || data.error || 'No response received.', 'bot');
+        } catch (err) {
+          appendMsg('Unable to reach the assistant right now.', 'bot');
+        }
+      }
+
+      document.getElementById('chatFab').addEventListener('click', () => {
+        chatDrawer.classList.toggle('open');
+        if (chatDrawer.classList.contains('open')) chatInput.focus();
+      });
+      document.getElementById('chatClose').addEventListener('click', () => chatDrawer.classList.remove('open'));
+      document.getElementById('chatForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        sendQuestion(chatInput.value);
+      });
+      document.querySelectorAll('.quick-btn').forEach((btn) => {
+        btn.addEventListener('click', () => sendQuestion(btn.getAttribute('data-q')));
+      });
+
+      loadDashboard();
+    })();
+  </script>
+</body>
+</html>

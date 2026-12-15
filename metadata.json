@@ -1,0 +1,6 @@
+{
+  "name": "ResumeRadar",
+  "description": "AI-driven resume screening and candidate evaluation platform with automated parsing, weighted job scoring, interactive analytics dashboard, rule-based recruiting assistant, and AWS DynamoDB/SNS/EC2 architecture.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

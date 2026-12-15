@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ResumeRadar — Signal-Driven Resume Screening</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0B1220;
+      --bg-deep: #070C16;
+      --surface: rgba(17, 27, 46, 0.72);
+      --surface-solid: #111B2E;
+      --border: rgba(148, 163, 184, 0.14);
+      --border-strong: rgba(56, 213, 255, 0.28);
+      --text: #F1F5F9;
+      --text-muted: #94A3B8;
+      --lime: #B6FF3B;
+      --lime-hover: #C8FF66;
+      --cyan: #38D5FF;
+      --coral: #FF5C77;
+      --radius: 14px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+      overflow-x: hidden;
+      background-image:
+        radial-gradient(ellipse 80% 50% at 75% 15%, rgba(56, 213, 255, 0.08), transparent 60%),
+        radial-gradient(ellipse 60% 45% at 15% 80%, rgba(182, 255, 59, 0.06), transparent 60%);
+    }
+
+    h1, h2, h3, h4, .brand {
+      font-family: 'Space Grotesk', sans-serif;
+      letter-spacing: -0.02em;
+    }
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    /* Top Bar — Strict 3-Zone Contract */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(11, 18, 32, 0.82);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 32px;
+    }
+    .brand {
+      font-size: 1.25rem;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+      color: var(--text);
+    }
+    .brand span { color: var(--lime); }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+    }
+    .nav-links a {
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: color 180ms ease;
+    }
+    .nav-links a:hover { color: var(--text); }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 20px;
+      border-radius: 10px;
+      background: var(--lime);
+      color: #071019;
+      font-weight: 600;
+      font-size: 0.9rem;
+      white-space: nowrap;
+      flex-shrink: 0;
+      border: none;
+      cursor: pointer;
+      transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), background-color 180ms ease, box-shadow 180ms ease;
+    }
+    .btn-primary:hover {
+      background: var(--lime-hover);
+      transform: translateY(-1px);
+      box-shadow: 0 8px 24px rgba(182, 255, 59, 0.22);
+    }
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 20px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text);
+      font-weight: 500;
+      font-size: 0.9rem;
+      white-space: nowrap;
+      flex-shrink: 0;
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: border-color 180ms ease, background-color 180ms ease;
+    }
+    .btn-secondary:hover {
+      border-color: var(--cyan);
+      background: rgba(56, 213, 255, 0.08);
+    }
+
+    /* Container */
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Hero */
+    .hero {
+      padding: 84px 0 72px;
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 56px;
+      align-items: center;
+    }
+    .hero-kicker {
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--cyan);
+      margin-bottom: 16px;
+      letter-spacing: 0.01em;
+    }
+    .hero h1 {
+      font-size: clamp(2.4rem, 4.4vw, 3.8rem);
+      line-height: 1.08;
+      text-wrap: balance;
+      margin-bottom: 20px;
+      color: var(--text);
+    }
+    .hero h1 .accent { color: var(--lime); }
+    .hero p {
+      font-size: 1.05rem;
+      color: var(--text-muted);
+      max-width: 56ch;
+      margin-bottom: 32px;
+    }
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 36px;
+    }
+    .hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+    .hero-meta strong { color: var(--text); font-weight: 600; }
+
+    /* Radar Visual */
+    .radar-panel {
+      position: relative;
+      background: var(--surface);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 32px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .radar-scope {
+      position: relative;
+      width: 320px;
+      height: 320px;
+      max-width: 100%;
+      aspect-ratio: 1 / 1;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at center, rgba(182, 255, 59, 0.08) 0%, rgba(11, 18, 32, 0.92) 70%);
+      border: 1px solid rgba(56, 213, 255, 0.25);
+      overflow: hidden;
+      box-shadow: inset 0 0 40px rgba(56, 213, 255, 0.08), 0 0 48px rgba(11, 18, 32, 0.6);
+    }
+    .radar-ring {
+      position: absolute;
+      inset: 0;
+      margin: auto;
+      border-radius: 50%;
+      border: 1px solid rgba(148, 163, 184, 0.16);
+    }
+    .radar-ring.r1 { width: 75%; height: 75%; }
+    .radar-ring.r2 { width: 50%; height: 50%; }
+    .radar-ring.r3 { width: 25%; height: 25%; border-color: rgba(182, 255, 59, 0.25); }
+    .radar-axis-h, .radar-axis-v {
+      position: absolute;
+      background: rgba(148, 163, 184, 0.12);
+    }
+    .radar-axis-h { top: 50%; left: 0; right: 0; height: 1px; }
+    .radar-axis-v { left: 50%; top: 0; bottom: 0; width: 1px; }
+
+    .radar-sweep {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background: conic-gradient(
+        from 0deg,
+        rgba(182, 255, 59, 0.34) 0deg,
+        rgba(56, 213, 255, 0.14) 38deg,
+        transparent 80deg,
+        transparent 360deg
+      );
+      animation: radarRotate 5.5s linear infinite;
+      transform-origin: center;
+    }
+    @keyframes radarRotate {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .radar-center {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--lime);
+      transform: translate(-50%, -50%);
+      box-shadow: 0 0 14px var(--lime);
+    }
+
+    .blip {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+    }
+    .blip.strong {
+      background: var(--lime);
+      box-shadow: 0 0 14px rgba(182, 255, 59, 0.85);
+      animation: blipPulse 2.8s ease-in-out infinite;
+    }
+    .blip.potential {
+      background: var(--cyan);
+      box-shadow: 0 0 12px rgba(56, 213, 255, 0.75);
+      animation: blipPulse 3.4s ease-in-out infinite 0.7s;
+    }
+    @keyframes blipPulse {
+      0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 0.95; }
+      50% { transform: translate(-50%, -50%) scale(1.4); opacity: 0.55; }
+    }
+
+    .radar-caption {
+      margin-top: 22px;
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      text-align: center;
+    }
+    .radar-stat-val {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.2rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .radar-stat-val.lime { color: var(--lime); }
+    .radar-stat-val.cyan { color: var(--cyan); }
+    .radar-stat-lbl {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Sections */
+    .section {
+      padding: 72px 0;
+      border-top: 1px solid var(--border);
+    }
+    .section-head {
+      max-width: 660px;
+      margin-bottom: 44px;
+    }
+    .section-head h2 {
+      font-size: clamp(1.7rem, 3vw, 2.35rem);
+      margin-bottom: 12px;
+      text-wrap: balance;
+    }
+    .section-head p {
+      color: var(--text-muted);
+      font-size: 1rem;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+    .card {
+      background: var(--surface);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px;
+      transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1), border-color 200ms ease;
+    }
+    .card:hover {
+      transform: translateY(-2px);
+      border-color: var(--border-strong);
+    }
+    .card-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+      color: var(--cyan);
+      margin-bottom: 12px;
+      display: block;
+    }
+    .card h3 {
+      font-size: 1.15rem;
+      margin-bottom: 10px;
+    }
+    .card p {
+      color: var(--text-muted);
+      font-size: 0.93rem;
+    }
+
+    /* Scoring Breakdown Row */
+    .formula-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+    .formula-bar-track {
+      width: 100%;
+      height: 6px;
+      border-radius: 99px;
+      background: rgba(148, 163, 184, 0.16);
+      margin: 14px 0 12px;
+      overflow: hidden;
+    }
+    .formula-bar-fill {
+      height: 100%;
+      border-radius: 99px;
+    }
+
+    /* AWS Stack Strip */
+    .aws-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px;
+    }
+    .aws-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+    }
+    .aws-card h3 {
+      font-size: 1.05rem;
+      color: var(--lime);
+      margin-bottom: 8px;
+    }
+    .aws-card p {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    /* CTA Banner */
+    .cta-box {
+      background: linear-gradient(135deg, rgba(182, 255, 59, 0.09), rgba(56, 213, 255, 0.07));
+      border: 1px solid rgba(182, 255, 59, 0.25);
+      border-radius: 18px;
+      padding: 48px 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 28px;
+      flex-wrap: wrap;
+    }
+    .cta-box h2 {
+      font-size: clamp(1.5rem, 2.6vw, 2rem);
+      margin-bottom: 8px;
+    }
+    .cta-box p {
+      color: var(--text-muted);
+      max-width: 52ch;
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 28px 24px;
+      color: var(--text-muted);
+      font-size: 0.86rem;
+    }
+    .footer-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .footer-links { display: flex; gap: 20px; }
+    .footer-links a:hover { color: var(--text); }
+
+    @media (prefers-reduced-motion: reduce) {
+      .radar-sweep, .blip { animation: none; }
+    }
+    @media (max-width: 960px) {
+      .hero { grid-template-columns: 1fr; padding: 52px 0; }
+      .grid-3, .formula-grid { grid-template-columns: 1fr; }
+      .aws-grid { grid-template-columns: repeat(2, 1fr); }
+      .nav-links { display: none; }
+    }
+    @media (max-width: 600px) {
+      .aws-grid { grid-template-columns: 1fr; }
+      .cta-box { padding: 32px 24px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="/" class="brand">Resume<span>Radar</span></a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="#capabilities">Capabilities</a>
+        <a href="#scoring">Scoring Model</a>
+        <a href="#architecture">AWS Architecture</a>
+        <a href="/login">Sign In</a>
+      </nav>
+      <a href="/register" id="headerCta" class="btn-primary">Get Started</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div>
+        <div class="hero-kicker">Automated Resume Intelligence for Modern Recruiting Teams</div>
+        <h1>Detect high-signal candidates in <span class="accent">seconds, not hours.</span></h1>
+        <p>
+          Upload PDF and DOCX resumes in bulk, extract contact details and 165+ technical and soft skills
+          in memory, score every applicant against your job profiles, and receive instant Amazon SNS alerts
+          whenever a strong fit enters your pipeline.
+        </p>
+        <div class="hero-actions">
+          <a href="/register" class="btn-primary">Create Recruiter Account</a>
+          <a href="/login" class="btn-secondary">Sign In to Workspace</a>
+        </div>
+        <div class="hero-meta">
+          <span><strong>165+</strong> built-in skills</span>
+          <span aria-hidden="true">·</span>
+          <span><strong>PDF &amp; DOCX</strong> in-memory parser</span>
+          <span aria-hidden="true">·</span>
+          <span><strong>Zero</strong> paid external AI APIs</span>
+        </div>
+      </div>
+
+      <div class="radar-panel" aria-label="Candidate signal radar visualization">
+        <div class="radar-scope">
+          <div class="radar-ring r1"></div>
+          <div class="radar-ring r2"></div>
+          <div class="radar-ring r3"></div>
+          <div class="radar-axis-h"></div>
+          <div class="radar-axis-v"></div>
+          <div class="radar-sweep"></div>
+          <div class="radar-center"></div>
+          <div class="blip strong" style="top: 26%; left: 66%;" title="Strong Fit · 97%"></div>
+          <div class="blip strong" style="top: 38%; left: 31%;" title="Strong Fit · 89%"></div>
+          <div class="blip potential" style="top: 68%; left: 62%;" title="Potential Fit · 68%"></div>
+          <div class="blip strong" style="top: 61%; left: 26%;" title="Strong Fit · 84%"></div>
+        </div>
+        <div class="radar-caption">
+          <div>
+            <div class="radar-stat-val lime">70%</div>
+            <div class="radar-stat-lbl">Skills Weight</div>
+          </div>
+          <div>
+            <div class="radar-stat-val cyan">20%</div>
+            <div class="radar-stat-lbl">Experience</div>
+          </div>
+          <div>
+            <div class="radar-stat-val">10%</div>
+            <div class="radar-stat-lbl">Education</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="capabilities" class="section">
+      <div class="section-head">
+        <h2>Everything recruiters need from upload to shortlist</h2>
+        <p>Built on Python Flask and AWS services so every parsed candidate, job profile, and alert stays organized and auditable.</p>
+      </div>
+      <div class="grid-3">
+        <article class="card">
+          <span class="card-num">01</span>
+          <h3>Multi-File In-Memory Parsing</h3>
+          <p>Drag and drop multiple PDF or DOCX resumes up to 5 MB each. Extracted securely in memory with pdfplumber and python-docx—no temporary files left on disk.</p>
+        </article>
+        <article class="card">
+          <span class="card-num">02</span>
+          <h3>Transparent Candidate Reports</h3>
+          <p>Review glowing circular match gauges, color-coded matched and missing skills, years of experience, education credentials, and one-click team alerts.</p>
+        </article>
+        <article class="card">
+          <span class="card-num">03</span>
+          <h3>Built-In Recruiting Assistant</h3>
+          <p>Ask the floating dashboard assistant "Who knows Python?", "Top candidates for Cloud Engineer", or "Candidates missing Docker" to query DynamoDB instantly.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="scoring" class="section">
+      <div class="section-head">
+        <h2>Deterministic 0–100 candidate scoring</h2>
+        <p>Every candidate receives an explainable score against your chosen Job Profile, plus an automatic verdict: Strong Fit, Potential Fit, or Weak Fit.</p>
+      </div>
+      <div class="formula-grid">
+        <div class="card">
+          <div class="mono" style="font-size: 1.5rem; color: var(--lime); font-weight: 600;">70 pts</div>
+          <div class="formula-bar-track"><div class="formula-bar-fill" style="width: 70%; background: var(--lime);"></div></div>
+          <h3>Required Skills Match</h3>
+          <p>Matches extracted resume terms against each job's required skill list using boundary-safe detection for languages, cloud services, and soft skills.</p>
+        </div>
+        <div class="card">
+          <div class="mono" style="font-size: 1.5rem; color: var(--cyan); font-weight: 600;">20 pts</div>
+          <div class="formula-bar-track"><div class="formula-bar-fill" style="width: 20%; background: var(--cyan);"></div></div>
+          <h3>Experience Alignment</h3>
+          <p>Evaluates explicit tenure statements and employment date ranges against the job profile's minimum years of experience requirement.</p>
+        </div>
+        <div class="card">
+          <div class="mono" style="font-size: 1.5rem; color: var(--text); font-weight: 600;">10 pts</div>
+          <div class="formula-bar-track"><div class="formula-bar-fill" style="width: 10%; background: #94A3B8;"></div></div>
+          <h3>Education &amp; Signal Keywords</h3>
+          <p>Detects academic degrees, cloud certifications, and high-impact engineering action verbs across the candidate's experience history.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="architecture" class="section">
+      <div class="section-head">
+        <h2>Cloud-native AWS architecture</h2>
+        <p>Designed for secure, role-based deployment on Amazon EC2 with zero hard-coded credentials.</p>
+      </div>
+      <div class="aws-grid">
+        <div class="aws-card">
+          <h3>Amazon DynamoDB</h3>
+          <p>Four on-demand tables store recruiter accounts, job profiles, parsed candidates with upload history, and assistant chat logs.</p>
+        </div>
+        <div class="aws-card">
+          <h3>Amazon SNS</h3>
+          <p>Automatically sends welcome emails on signup, alerts recruiters when scores hit 80+, and powers one-click team notifications.</p>
+        </div>
+        <div class="aws-card">
+          <h3>AWS IAM Roles</h3>
+          <p>Least-privilege EC2 instance role scoped strictly to the four tables and alert topic—no static AWS keys in source code.</p>
+        </div>
+        <div class="aws-card">
+          <h3>Amazon EC2 + CloudWatch</h3>
+          <p>Served via Gunicorn and systemd on Amazon Linux with structured request, upload, and error logs ready for CloudWatch.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" style="border-top: none; padding-top: 12px;">
+      <div class="cta-box">
+        <div>
+          <h2>Ready to run your first resume sweep?</h2>
+          <p>Create your account, load sample data in one click, or upload real PDF and DOCX resumes right now.</p>
+        </div>
+        <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+          <a href="/register" class="btn-primary">Create Account</a>
+          <a href="/login" class="btn-secondary">Sign In</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <div>ResumeRadar · Automated Resume Screening &amp; Candidate Evaluation</div>
+      <div class="footer-links">
+        <a href="/register">Register</a>
+        <a href="/login">Login</a>
+        <a href="/dashboard">Dashboard</a>
+        <a href="/health">Health Check</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const token = localStorage.getItem('rr_token');
+      if (token) {
+        const cta = document.getElementById('headerCta');
+        if (cta) {
+          cta.textContent = 'Open Dashboard';
+          cta.href = '/dashboard';
+        }
+      }
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Upload History — ResumeRadar</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0B1220;
+      --bg-sidebar: #080E1A;
+      --surface: rgba(17, 27, 46, 0.78);
+      --border: rgba(148, 163, 184, 0.14);
+      --border-strong: rgba(56, 213, 255, 0.3);
+      --text: #F1F5F9;
+      --text-muted: #94A3B8;
+      --lime: #B6FF3B;
+      --lime-hover: #C8FF66;
+      --cyan: #38D5FF;
+      --coral: #FF5C77;
+      --sidebar-w: 252px;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Inter', system-ui, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; display: flex; }
+    h1, h2, h3, .brand { font-family: 'Space Grotesk', sans-serif; letter-spacing: -0.02em; }
+    .mono { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
+    a { color: inherit; text-decoration: none; }
+
+    .sidebar { width: var(--sidebar-w); background: var(--bg-sidebar); border-right: 1px solid var(--border); display: flex; flex-direction: column; position: fixed; top: 0; bottom: 0; left: 0; z-index: 50; transition: transform 220ms ease; }
+    .sidebar-head { padding: 20px 22px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+    .brand { font-size: 1.2rem; font-weight: 700; }
+    .brand span { color: var(--lime); }
+    .close-sidebar { display: none; background: none; border: 1px solid var(--border); color: var(--text-muted); border-radius: 8px; padding: 4px 10px; cursor: pointer; }
+    .nav-list { padding: 16px 12px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
+    .nav-item { padding: 11px 14px; border-radius: 10px; font-size: 0.9rem; font-weight: 500; color: var(--text-muted); }
+    .nav-item:hover { background: rgba(255,255,255,0.04); color: var(--text); }
+    .nav-item.active { background: rgba(182,255,59,0.11); color: var(--lime); }
+    .sidebar-footer { padding: 16px 18px; border-top: 1px solid var(--border); }
+    .user-name { font-size: 0.88rem; font-weight: 600; }
+    .user-email { font-size: 0.76rem; color: var(--text-muted); margin-bottom: 12px; overflow: hidden; text-overflow: ellipsis; }
+    .btn-logout { width: 100%; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border); background: transparent; color: var(--text-muted); font-family: inherit; font-size: 0.84rem; cursor: pointer; }
+
+    .main { margin-left: var(--sidebar-w); flex: 1; min-width: 0; display: flex; flex-direction: column; }
+    .topbar { position: sticky; top: 0; z-index: 30; background: rgba(11,18,32,0.86); backdrop-filter: blur(14px); border-bottom: 1px solid var(--border); padding: 14px 28px; display: flex; align-items: center; justify-content: space-between; }
+    .topbar-left { display: flex; align-items: center; gap: 14px; }
+    .menu-btn { display: none; background: rgba(255,255,255,0.04); border: 1px solid var(--border); color: var(--text); border-radius: 8px; padding: 8px 11px; cursor: pointer; }
+    .page-title { font-size: 1.2rem; font-weight: 700; }
+    .btn-primary { display: inline-flex; align-items: center; padding: 9px 16px; border-radius: 10px; border: none; background: var(--lime); color: #071019; font-family: inherit; font-size: 0.86rem; font-weight: 600; cursor: pointer; }
+
+    .content { padding: 28px; max-width: 1120px; width: 100%; margin: 0 auto; }
+    .panel { background: var(--surface); backdrop-filter: blur(12px); border: 1px solid var(--border); border-radius: 14px; padding: 24px; }
+    .panel-sub { font-size: 0.86rem; color: var(--text-muted); margin: 6px 0 22px; }
+
+    .timeline { display: flex; flex-direction: column; gap: 12px; }
+    .timeline-row {
+      display: grid;
+      grid-template-columns: 160px 1fr 160px 90px 90px 70px;
+      gap: 14px;
+      align-items: center;
+      padding: 14px 16px;
+      border-radius: 11px;
+      background: rgba(7,12,22,0.58);
+      border: 1px solid var(--border);
+      font-size: 0.87rem;
+      transition: border-color 160ms ease;
+    }
+    .timeline-row:hover { border-color: var(--border-strong); }
+    .file-title { font-weight: 600; color: var(--text); }
+    .file-sub { font-size: 0.78rem; color: var(--text-muted); margin-top: 2px; }
+    .empty-state { text-align: center; padding: 48px 20px; color: var(--text-muted); }
+
+    .chat-fab { position: fixed; bottom: 24px; right: 24px; z-index: 60; padding: 12px 18px; border-radius: 12px; border: 1px solid rgba(182,255,59,0.4); background: #111F36; color: var(--lime); font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 0.9rem; cursor: pointer; }
+    .chat-drawer { position: fixed; bottom: 80px; right: 24px; width: 370px; max-width: calc(100vw - 32px); height: 480px; background: #0F1A2E; border: 1px solid var(--border-strong); border-radius: 16px; display: none; flex-direction: column; z-index: 65; overflow: hidden; }
+    .chat-drawer.open { display: flex; }
+    .chat-head { padding: 14px 16px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+    .chat-messages { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+    .msg { max-width: 88%; padding: 10px 13px; border-radius: 12px; font-size: 0.85rem; line-height: 1.5; white-space: pre-wrap; }
+    .msg.bot { align-self: flex-start; background: rgba(255,255,255,0.05); border: 1px solid var(--border); }
+    .msg.user { align-self: flex-end; background: rgba(182,255,59,0.14); border: 1px solid rgba(182,255,59,0.3); }
+    .chat-form { padding: 10px 12px; border-top: 1px solid var(--border); display: flex; gap: 8px; }
+    .chat-form input { flex: 1; padding: 9px 12px; border-radius: 9px; border: 1px solid var(--border); background: rgba(7,12,22,0.8); color: var(--text); font-family: inherit; }
+
+    .backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 45; }
+    .backdrop.open { display: block; }
+
+    @media (max-width: 960px) {
+      .timeline-row { grid-template-columns: 1fr; gap: 6px; }
+    }
+    @media (max-width: 860px) {
+      .sidebar { transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); }
+      .close-sidebar, .menu-btn { display: inline-flex; }
+      .main { margin-left: 0; }
+      .content { padding: 18px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="backdrop" class="backdrop"></div>
+  <aside id="sidebar" class="sidebar">
+    <div class="sidebar-head">
+      <a href="/dashboard" class="brand">Resume<span>Radar</span></a>
+      <button id="closeSidebar" class="close-sidebar" type="button">Close</button>
+    </div>
+    <nav class="nav-list">
+      <a href="/dashboard" class="nav-item">Dashboard</a>
+      <a href="/upload" class="nav-item">Upload Resumes</a>
+      <a href="/candidates" class="nav-item">Candidates</a>
+      <a href="/jobs" class="nav-item">Job Profiles</a>
+      <a href="/history" class="nav-item active">Upload History</a>
+    </nav>
+    <div class="sidebar-footer">
+      <div id="userName" class="user-name">Recruiter</div>
+      <div id="userEmail" class="user-email"></div>
+      <button id="logoutBtn" class="btn-logout" type="button">Sign Out</button>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button id="menuBtn" class="menu-btn" type="button">Menu</button>
+        <h1 class="page-title">Upload History</h1>
+      </div>
+      <a href="/upload" class="btn-primary">Upload Resumes</a>
+    </header>
+
+    <main class="content">
+      <section class="panel">
+        <h2>Chronological Screening Log</h2>
+        <p class="panel-sub">Every parsed resume stored in ResumeRadar_Candidates, sorted from most recent to oldest.</p>
+        <div id="historyList" class="timeline">
+          <div class="empty-state">Loading upload history...</div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <button id="chatFab" class="chat-fab" type="button">Ask Assistant</button>
+  <section id="chatDrawer" class="chat-drawer">
+    <div class="chat-head">
+      <strong style="font-family:'Space Grotesk',sans-serif;">ResumeRadar Assistant</strong>
+      <button id="chatClose" style="background:none;border:none;color:var(--text-muted);font-size:1.2rem;cursor:pointer;" type="button">&times;</button>
+    </div>
+    <div id="chatMessages" class="chat-messages">
+      <div class="msg bot">Ask "How many resumes this week" or "Average score".</div>
+    </div>
+    <form id="chatForm" class="chat-form">
+      <input id="chatInput" type="text" placeholder="Ask a question..." autocomplete="off" />
+      <button class="btn-primary" type="submit" style="padding:8px 14px;">Send</button>
+    </form>
+  </section>
+
+  <script>
+    (function () {
+      const token = localStorage.getItem('rr_token');
+      if (!token) { window.location.href = '/login'; return; }
+
+      const user = JSON.parse(localStorage.getItem('rr_user') || '{}');
+      document.getElementById('userName').textContent = user.name || 'Recruiter';
+      document.getElementById('userEmail').textContent = user.email || '';
+
+      function escapeHtml(s) {
+        return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      }
+      async function apiFetch(url, options) {
+        const opts = Object.assign({ headers: {} }, options || {});
+        opts.headers['Authorization'] = 'Bearer ' + token;
+        const res = await fetch(url, opts);
+        if (res.status === 401) { localStorage.removeItem('rr_token'); window.location.href = '/login?expired=1'; throw new Error('Expired'); }
+        return res;
+      }
+
+      const sidebar = document.getElementById('sidebar');
+      const backdrop = document.getElementById('backdrop');
+      document.getElementById('menuBtn').addEventListener('click', () => { sidebar.classList.add('open'); backdrop.classList.add('open'); });
+      document.getElementById('closeSidebar').addEventListener('click', () => { sidebar.classList.remove('open'); backdrop.classList.remove('open'); });
+      backdrop.addEventListener('click', () => { sidebar.classList.remove('open'); backdrop.classList.remove('open'); });
+      document.getElementById('logoutBtn').addEventListener('click', () => { localStorage.clear(); window.location.href = '/login'; });
+
+      async function loadHistory() {
+        const list = document.getElementById('historyList');
+        const res = await apiFetch('/api/history');
+        const data = await res.json();
+        const items = data.history || [];
+
+        if (items.length === 0) {
+          list.innerHTML = '<div class="empty-state"><h3 style="color:var(--text);margin-bottom:8px;">No uploads recorded yet</h3><p style="margin-bottom:16px;">Uploaded PDF and DOCX resumes will appear here with timestamps and scores.</p><a href="/upload" class="btn-primary">Upload Resumes</a></div>';
+          return;
+        }
+
+        list.innerHTML = items.map((h) => {
+          const score = Number(h.match_score || 0);
+          const color = score >= 75 ? '#B6FF3B' : score >= 50 ? '#38D5FF' : '#FF5C77';
+          const dt = (h.uploaded_at || '').replace('T', ' ').replace('Z', '');
+          return `
+            <div class="timeline-row">
+              <div class="mono" style="font-size:0.78rem;color:var(--text-muted);">${escapeHtml(dt)}</div>
+              <div>
+                <div class="file-title">${escapeHtml(h.filename)}</div>
+                <div class="file-sub">${escapeHtml(h.candidate_name)}</div>
+              </div>
+              <div style="color:#CBD5E1;">${escapeHtml(h.job_title)}</div>
+              <div class="mono" style="color:${color};font-weight:600;">${score.toFixed(1)}%</div>
+              <div style="color:#86EFAC;font-size:0.82rem;">${escapeHtml(h.status || 'Parsed')}</div>
+              <div><a href="/candidate/${encodeURIComponent(h.resume_id)}" style="color:var(--cyan);font-weight:500;">Report</a></div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const chatDrawer = document.getElementById('chatDrawer');
+      const chatMessages = document.getElementById('chatMessages');
+      const chatInput = document.getElementById('chatInput');
+      function appendMsg(text, role) {
+        const d = document.createElement('div'); d.className = 'msg ' + role; d.textContent = text;
+        chatMessages.appendChild(d); chatMessages.scrollTop = chatMessages.scrollHeight;
+      }
+      document.getElementById('chatFab').addEventListener('click', () => chatDrawer.classList.toggle('open'));
+      document.getElementById('chatClose').addEventListener('click', () => chatDrawer.classList.remove('open'));
+      document.getElementById('chatForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const q = chatInput.value.trim(); if (!q) return;
+        appendMsg(q, 'user'); chatInput.value = '';
+        const res = await apiFetch('/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ question: q }) });
+        const data = await res.json();
+        appendMsg(data.answer || data.error || 'No response.', 'bot');
+      });
+
+      loadHistory();
+    })();
+  </script>
+</body>
+</html>
